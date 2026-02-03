@@ -74,12 +74,6 @@ Understanding nutritional composition is crucial for:
 
 
 
-**Key Insights Visible:**
-- Identifies highest/lowest calorie categories
-- Reveals protein-calorie correlation (r ≈ 0.78)
-- Shows macro distribution patterns
-- Enables hierarchical exploration
-
 ---
 
 ### Page 2: Detailed Food Nutritional Analysis
@@ -96,11 +90,11 @@ Understanding nutritional composition is crucial for:
 - **Scatter Plot**: Protein vs Calories relationship with trend line showing correlation
 
 
-**User Journey:**
-1. Select filters on left (e.g., "Fruit Products", "High Protein")
-2. All visuals update automatically
-3. Expand matrix to see category → subcategory → foods
-4. Click Reset to clear all filters
+**Key Insights Visible:**
+- Identifies highest/lowest calorie categories
+- Reveals protein-calorie correlation 
+- Shows macro distribution patterns
+- Enables hierarchical exploration
 
 
 
@@ -129,36 +123,10 @@ Understanding nutritional composition is crucial for:
 ---
 
 
-## 📊 Data Sources
-
-### Primary Dataset
-- **Source**: Kaggle.com
-- **Records**: 200+ food items
-- **Categories**: 5 distinct food categories
-- **Metrics**: 8 nutritional attributes per food
-- **Date**: December 2025
-- **Format**: Excel (.xlsx)
-
-### Data Dictionary
-
-| Column Name | Data Type | Description | Example |
-|------------|-----------|-------------|---------|
-| food_name | Text | Name of food item | "Apple, raw" |
-| category | Text | Food category | "Apples" |
-| category_group | Text | Broader category grouping | "Fruit Products" |
-| calories | Decimal | Energy content (kcal) | 61 |
-| protein | Decimal | Protein content (grams) | 0.17 |
-| carbs | Decimal | Carbohydrate content (grams) | 14.8 |
-| fat | Decimal | Fat content (grams) | 0.15 |
-| iron | Decimal | Iron content (milligrams) | 0.03 |
-| vitamin_c | Decimal | Vitamin C content (milligrams) | 4.6 |
-| calorie_level | Text | Calorie classification | "Low" / "Medium" / "High" |
-| protein_level | Text | Protein classification | "Low" / "Medium" / "High" |
-
 
 ## 💡 Key Insights
 ### 1. Caloric Analysis
-- **Range**: 44 - 1,460 calories per serving 
+- **Range**: 44 - 1,460 Kcal calories per serving 
 - **Average**: 161 calories per serving
 - **Distribution**: Positively skewed (more low-calorie foods)
 - **Highest Category**: Baked Products (avg 600+ calories)
@@ -202,16 +170,10 @@ Understanding nutritional composition is crucial for:
 - Data Modeling & Relationships
 - Data Visualization & Storytelling
 - Statistical Analysis
-- UX/UI Design
 - Business Intelligence
 - ETL Processes
 
 ---
-
-## 📖 How to Use
-
-### Navigation Guide
-
 
 ### Common Use Cases
 
@@ -240,217 +202,9 @@ Understanding nutritional composition is crucial for:
 
 ---
 
-## 📐 DAX Measures
 
-### Basic Aggregations
-```dax
-// Count total food items
-Total Foods = COUNTROWS(nutrition_data)
-
-// Count distinct categories
-Total Categories = DISTINCTCOUNT(nutrition_data[category])
-
-// Average calorie content
-Average Calories = AVERAGE(nutrition_data[calories])
-
-// Maximum and minimum values
-Max Calories = MAX(nutrition_data[calories])
-Min Calories = MIN(nutrition_data[calories])
-```
-
-### Macronutrient Calculations
-```dax
-// Protein percentage of total calories
-// Note: 1g protein = 4 calories
-Avg Protein % = 
-DIVIDE(
-    AVERAGE(nutrition_data[protein]) * 4,
-    AVERAGE(nutrition_data[calories]),
-    0
-) * 100
-
-// Carbohydrate percentage
-// Note: 1g carbs = 4 calories
-Avg Carbs % = 
-DIVIDE(
-    AVERAGE(nutrition_data[carbs]) * 4,
-    AVERAGE(nutrition_data[calories]),
-    0
-) * 100
-
-// Fat percentage
-// Note: 1g fat = 9 calories (more calorie-dense!)
-Avg Fat % = 
-DIVIDE(
-    AVERAGE(nutrition_data[fat]) * 9,
-    AVERAGE(nutrition_data[calories]),
-    0
-) * 100
-```
-
-### Conditional Counts
-```dax
-// Count foods exceeding 300 calories
-High Calorie Foods = 
-CALCULATE(
-    COUNTROWS(nutrition_data),
-    nutrition_data[calories] > 300
-)
-
-// Count foods with >10g protein
-High Protein Foods = 
-CALCULATE(
-    COUNTROWS(nutrition_data),
-    nutrition_data[protein] > 10
-)
-
-// Percentage of high-protein foods
-% High Protein = 
-DIVIDE(
-    [High Protein Foods],
-    [Total Foods],
-    0
-) * 100
-```
-
-### Comparative Analysis
-```dax
-// Average calories within same category
-Category Avg Calories = 
-CALCULATE(
-    [Average Calories],
-    ALLEXCEPT(nutrition_data, nutrition_data[category])
-)
-
-// Difference from category average
-Vs Category Average = 
-[Average Calories] - [Category Avg Calories]
-```
-
-### Drill-Through Measures
-```dax
-// Get value for selected food only
-Selected Food Calories = 
-SELECTEDVALUE(nutrition_data[calories], BLANK())
-
-Selected Food Protein = 
-SELECTEDVALUE(nutrition_data[protein], BLANK())
-
-// Macro percentages for selected food
-Selected Food Protein % = 
-DIVIDE(
-    SELECTEDVALUE(nutrition_data[protein]) * 4,
-    SELECTEDVALUE(nutrition_data[calories]),
-    0
-) * 100
-
-// Comparison text
-Vs Category Text = 
-VAR Diff = [Selected Food Calories] - [Category Avg Calories]
-RETURN
-IF(
-    Diff > 0,
-    "+" & ROUND(Diff, 0) & " cal ABOVE average",
-    ROUND(ABS(Diff), 0) & " cal BELOW average"
-)
-```
-
-### Health Score Algorithm
-```dax
-// Comprehensive health score
-Health Score = 
-VAR ProteinScore = nutrition_data[protein] * 2.5      // High value
-VAR CarbScore = nutrition_data[carbs] * 0.2           // Neutral
-VAR FatScore = nutrition_data[fat] * 0.3              // Small positive
-VAR VitaminCScore = nutrition_data[vitamin_c] * 0.8   // Beneficial
-VAR IronScore = nutrition_data[iron] * 4              // Important
-VAR CaloriePenalty = nutrition_data[calories] / 100   // Density penalty
-
-RETURN
-ProteinScore + CarbScore + FatScore + VitaminCScore + IronScore - CaloriePenalty
-
-// Health rating based on score
-Health Rating = 
-VAR Score = [Health Score]
-RETURN
-SWITCH(
-    TRUE(),
-    Score > 50, "⭐⭐⭐⭐⭐ Excellent (" & ROUND(Score, 1) & ")",
-    Score > 30, "⭐⭐⭐⭐ Very Good (" & ROUND(Score, 1) & ")",
-    Score > 15, "⭐⭐⭐ Good (" & ROUND(Score, 1) & ")",
-    Score > 5, "⭐⭐ Fair (" & ROUND(Score, 1) & ")",
-    "⭐ Needs Improvement (" & ROUND(Score, 1) & ")"
-)
-```
-
-### Text Summaries
-```dax
-// Macro summary text
-Macro Summary = 
-"P: " & ROUND([Average Protein], 1) & 
-"g | C: " & ROUND([Average Carbs], 1) & 
-"g | F: " & ROUND([Average Fat], 1) & "g"
-
-// Calorie range text
-Calorie Range = 
-"Min: " & [Min Calories] & " | Max: " & [Max Calories]
-```
 
 ---
-
-## 🎓 Skills Demonstrated
-
-### Technical Skills
-
-**Power BI Expertise:**
-- Data modeling and relationships
-- Advanced DAX (20+ custom measures)
-- Power Query (M) transformations
-- Hierarchies and drill-down
-- Drill-through page configuration
-- Cross-filtering and interactions
-- Mobile layout optimization
-- Theme creation and branding
-- Conditional formatting
-- Performance optimization
-
-**Data Analysis:**
-- Statistical analysis (correlation, distribution)
-- Comparative analysis
-- Pattern recognition
-- Health/quality scoring algorithms
-- Data quality assessment
-- Insight generation
-
-**Visualization:**
-- Chart selection (7 visual types)
-- Color theory application
-- Layout and composition
-- UX/UI principles
-- Accessibility standards
-- Storytelling with data
-
-### Soft Skills
-
-**Business Acumen:**
-- Understanding user needs
-- Translating data into actionable insights
-- Stakeholder-focused design
-
-**Communication:**
-- Clear documentation
-- Visual storytelling
-- Technical writing
-- Presentation skills
-
-**Project Management:**
-- Structured approach
-- Iterative development
-- Testing and quality assurance
-- Version control
-
----
-
 
 
 ## 🔮 Future Enhancements
@@ -458,42 +212,23 @@ Calorie Range =
 ### Planned Features
 
 **Phase 1: Data Expansion**
-- [ ] Add more food categories (meats, dairy, grains)
-- [ ] Include fiber, sugar, sodium, cholesterol
-- [ ] Add serving size variations
-- [ ] Integrate recipe combinations
+-  Add more food categories (meats, dairy, grains)
+- Include fiber, sugar, sodium, cholesterol
+- Add serving size variations
+- Integrate recipe combinations
 
 **Phase 2: Advanced Analytics**
-- [ ] Machine learning predictions (recommend foods based on goals)
-- [ ] Clustering analysis (group similar foods)
-- [ ] What-if analysis (meal planning scenarios)
-- [ ] Nutritional gap analysis
+- Machine learning predictions (recommend foods based on goals)
+- Clustering analysis (group similar foods)
+- What-if analysis (meal planning scenarios)
+- Nutritional gap analysis
 
 **Phase 3: Interactive Features**
-- [ ] Meal builder (combine foods, see total nutrition)
-- [ ] Goal tracking (daily calorie/macro targets)
-- [ ] Favorites/bookmarking system
-- [ ] Export custom reports
+- Meal builder (combine foods, see total nutrition)
+- Goal tracking (daily calorie/macro targets)
+- Favorites/bookmarking system
+-  Export custom reports
 
-
-### Technical Improvements
-- [ ] Implement incremental refresh
-- [ ] Add aggregation tables for performance
-- [ ] Create composite models
-- [ ] Optimize DAX for large datasets
-- [ ] Add RLS (Row-Level Security) for multi-tenant use
-
----
-
-## 🤝 Contributing
-
-While this is a portfolio project, suggestions and feedback are welcome!
-
-**How to Provide Feedback:**
-1. Open an issue describing the suggestion
-2. For features: Explain the use case and value
-
----
 
 ## 👤 Contact
 
@@ -511,6 +246,7 @@ While this is a portfolio project, suggestions and feedback are welcome!
 - Freelance dashboard development
 - Data visualization projects
 
+NB: While this is a portfolio project, suggestions and feedback are welcome!
 
 *Last Updated: January, 2026*
 
